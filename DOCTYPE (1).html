@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fossils Quiz Practice</title>
+  <meta name="description" content="Interactive fossils quiz practice with 20 questions, instant feedback, progress tracking, and score summary." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #f6f0e4;
+      --paper: rgba(255,255,255,0.72);
+      --paper-strong: rgba(255,255,255,0.9);
+      --ink: #2f241c;
+      --muted: #6f5d4f;
+      --accent: #8a5a3b;
+      --accent-2: #c08457;
+      --correct: #2f7d4a;
+      --correct-bg: #e7f5eb;
+      --wrong: #9f2f2f;
+      --wrong-bg: #fdecec;
+      --border: rgba(72, 49, 33, 0.15);
+      --shadow: 0 18px 45px rgba(82, 57, 38, 0.12);
+      --radius: 24px;
+      --focus: #5f88ff;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+
+    body{
+      margin:0;
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(192,132,87,0.18), transparent 24%),
+        radial-gradient(circle at 85% 20%, rgba(138,90,59,0.12), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(109,85,58,0.10), transparent 34%),
+        linear-gradient(180deg, #f8f2e8 0%, #efe4d2 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.18;
+      background-image:
+        linear-gradient(rgba(80,56,39,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80,56,39,0.05) 1px, transparent 1px);
+      background-size:28px 28px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+    }
+
+    a{ color:inherit; }
+    button{ font:inherit; }
+
+    .page{
+      width:min(1120px, calc(100% - 2rem));
+      margin:0 auto;
+      padding:1rem 0 4rem;
+      position:relative;
+      z-index:1;
+    }
+
+    .hero{
+      position:relative;
+      padding:2rem 0 1.5rem;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:2rem;
+      align-items:end;
+    }
+
+    .hero-copy{
+      animation: rise .8s ease both;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:.6rem;
+      padding:.55rem .9rem;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(255,255,255,0.5);
+      backdrop-filter: blur(10px);
+      color:var(--muted);
+      font-size:.82rem;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+    .eyebrow::before{
+      content:"";
+      width:.55rem;
+      height:.55rem;
+      border-radius:50%;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow:0 0 0 6px rgba(192,132,87,0.12);
+    }
+
+    h1{
+      margin:1rem 0 .75rem;
+      font-family:"Cormorant Garamond", serif;
+      font-size:clamp(3rem, 7vw, 6rem);
+      line-height:.92;
+      letter-spacing:-0.03em;
+      font-weight:700;
+      max-width:10ch;
+    }
+
+    .hero p{
+      max-width:60ch;
+      color:var(--muted);
+      font-size:clamp(1rem, 1.3vw, 1.08rem);
+      line-height:1.75;
+      margin:0;
+    }
+
+    .hero-panel{
+      position:relative;
+      min-height:320px;
+      border-radius:32px;
+      overflow:hidden;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.7), rgba(255,255,255,0.28)),
+        linear-gradient(135deg, #d8b08e, #9d6a48 50%, #5e4233 100%);
+      border:1px solid rgba(255,255,255,0.45);
+      box-shadow:var(--shadow);
+      animation: rise 1s ease .15s both;
+      isolation:isolate;
+    }
+
+    .hero-panel::before,
+    .hero-panel::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      filter:blur(2px);
+    }
+
+    .hero-panel::before{
+      width:220px;
+      height:220px;
+      right:-30px;
+      top:-40px;
+      background:radial-gradient(circle, rgba(255,255,255,0.55), transparent 65%);
+    }
+
+    .hero-panel::after{
+      width:260px;
+      height:260px;
+      left:-80px;
+      bottom:-100px;
+      background:radial-gradient(circle, rgba(255,237,220,0.35), transparent 65%);
+    }
+
+    .fossil-art{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+    }
+
+    .fossil{
+      width:min(86%, 390px);
+      aspect-ratio:1 / 1;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35), transparent 20%),
+        radial-gradient(circle at 65% 68%, rgba(70,44,29,0.14), transparent 18%),
+        radial-gradient(circle at center, #d9b28a 0%, #c9976d 55%, #9a6b4f 100%);
+      box-shadow:
+        inset 0 12px 20px rgba(255,255,255,0.2),
+        inset 0 -18px 30px rgba(90,55,36,0.22),
+        0 30px 40px rgba(55,33,20,0.2);
+      position:relative;
+      animation: floaty 6s ease-in-out infinite;
+    }
+
+    .fossil svg{
+      position:absolute;
+      inset:12%;
+      width:76%;
+      height:76%;
+      opacity:.82;
+      fill:none;
+      stroke:rgba(74,45,28,0.72);
+      stroke-width:5;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .quiz-shell{
+      margin-top:1.5rem;
+      display:grid;
+      grid-template-columns:290px 1fr;
+      gap:1.2rem;
+      align-items:start;
+    }
+
+    .side-note,
+    .quiz-stage,
+    .summary-panel{
+      background:var(--paper);
+      backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,0.5);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+    }
+
+    .side-note{
+      padding:1.25rem;
+      position:sticky;
+      top:1rem;
+      animation: rise .85s ease .2s both;
+    }
+
+    .side-note h2,
+    .summary-panel h2{
+      margin:0 0 .8rem;
+      font-family:"Cormorant Garamond", serif;
+      font-size:2rem;
+      line-height:1;
+    }
+
+    .side-note p,
+    .summary-panel p{
+      margin:0 0 1rem;
+      color:var(--muted);
+      line-height:1.7;
+      font-size:.95rem;
+    }
+
+    .meta{
+      display:grid;
+      gap:.7rem;
+      margin-top:1rem;
+    }
+
+    .meta-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      padding:.8rem .9rem;
+      background:rgba(255,255,255,0.45);
+      border:1px solid var(--border);
+      border-radius:16px;
+      font-size:.93rem;
+    }
+
+    .meta-item strong{
+      font-weight:800;
+      color:var(--accent);
+    }
+
+    .quiz-stage{
+      padding:1rem;
+      animation: rise .9s ease .3s both;
+    }
+
+    .question{
+      padding:1.15rem;
+      border-radius:20px;
+      background:rgba(255,255,255,0.45);
+      border:1px solid rgba(97,66,45,0.1);
+      margin-bottom:1rem;
+      opacity:0;
+      transform:translateY(24px);
+      animation: reveal .7s ease forwards;
+      scroll-margin-top: 1rem;
+    }
+
+    .question.is-complete{
+      border-color: rgba(47,125,74,0.18);
+    }
+
+    .question-head{
+      display:flex;
+      gap:1rem;
+      align-items:start;
+      justify-content:space-between;
+      margin-bottom:1rem;
+    }
+
+    .q-number{
+      flex:0 0 auto;
+      min-width:52px;
+      height:52px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(145deg, rgba(192,132,87,0.18), rgba(138,90,59,0.10));
+      border:1px solid var(--border);
+      font-weight:800;
+      color:var(--accent);
+    }
+
+    .question h3{
+      margin:0;
+      font-size:clamp(1.05rem, 1.8vw, 1.3rem);
+      line-height:1.35;
+      font-weight:700;
+      max-width:60ch;
+    }
+
+    .choices{
+      display:grid;
+      gap:.75rem;
+    }
+
+    .choice{
+      width:100%;
+      text-align:left;
+      border:none;
+      cursor:pointer;
+      padding:1rem 1rem 1rem 1.05rem;
+      border-radius:18px;
+      background:var(--paper-strong);
+      color:var(--ink);
+      border:1px solid rgba(97,66,45,0.12);
+      box-shadow:0 8px 20px rgba(82,57,38,0.06);
+      display:flex;
+      align-items:flex-start;
+      gap:.85rem;
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, opacity .2s ease;
+    }
+
+    .choice:hover:not(:disabled){
+      transform:translateY(-2px) scale(1.01);
+      box-shadow:0 14px 26px rgba(82,57,38,0.1);
+      border-color:rgba(138,90,59,0.28);
+    }
+
+    .choice:active:not(:disabled){
+      transform:scale(.99);
+    }
+
+    .choice:disabled{
+      cursor:default;
+    }
+
+    .choice:focus-visible,
+    .btn:focus-visible{
+      outline:3px solid color-mix(in srgb, var(--focus) 70%, white 30%);
+      outline-offset:3px;
+    }
+
+    .choice-letter{
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      background:rgba(138,90,59,0.08);
+      color:var(--accent);
+      flex:0 0 auto;
+      margin-top:.1rem;
+    }
+
+    .choice.correct-selected,
+    .choice.correct-reveal{
+      background:var(--correct-bg);
+      border-color:rgba(47,125,74,0.28);
+      color:#174b2a;
+    }
+
+    .choice.wrong-selected{
+      background:var(--wrong-bg);
+      border-color:rgba(159,47,47,0.22);
+      color:#6c2020;
+    }
+
+    .choice.correct-selected .choice-letter,
+    .choice.correct-reveal .choice-letter{
+      background:rgba(47,125,74,0.14);
+      color:var(--correct);
+    }
+
+    .choice.wrong-selected .choice-letter{
+      background:rgba(159,47,47,0.12);
+      color:var(--wrong);
+    }
+
+    .result{
+      margin-top:.9rem;
+      padding:.95rem 1rem;
+      border-radius:16px;
+      font-size:.95rem;
+      line-height:1.6;
+      display:none;
+      border:1px solid transparent;
+    }
+
+    .result.show{
+      display:block;
+      animation: fadePop .35s ease;
+    }
+
+    .result.correct{
+      background:var(--correct-bg);
+      border-color:rgba(47,125,74,0.2);
+      color:#1d5f35;
+    }
+
+    .result.wrong{
+      background:var(--wrong-bg);
+      border-color:rgba(159,47,47,0.18);
+      color:#7b2525;
+    }
+
+    .controls{
+      display:flex;
+      gap:.8rem;
+      flex-wrap:wrap;
+      margin-top:1.25rem;
+      padding-top:.3rem;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:.95rem 1.2rem;
+      font-weight:700;
+      letter-spacing:.01em;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+      min-height:48px;
+    }
+
+    .btn-primary{
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#fffaf5;
+      box-shadow:0 16px 28px rgba(138,90,59,0.25);
+    }
+
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 20px 32px rgba(138,90,59,0.3);
+    }
+
+    .btn-secondary{
+      background:rgba(255,255,255,0.72);
+      color:var(--ink);
+      border:1px solid var(--border);
+      box-shadow:0 10px 20px rgba(82,57,38,0.08);
+    }
+
+    .btn-secondary:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,0.92);
+    }
+
+    .summary-panel{
+      margin-top:1.2rem;
+      padding:1.25rem;
+      display:none;
+    }
+
+    .summary-panel.show{
+      display:block;
+      animation: fadePop .4s ease;
+    }
+
+    .score-ring{
+      width:118px;
+      aspect-ratio:1;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      margin:.5rem 0 1rem;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,0.92) 0 56%, transparent 57%),
+        conic-gradient(var(--accent) calc(var(--score) * 1%), rgba(138,90,59,0.12) 0);
+      border:1px solid rgba(97,66,45,0.1);
+      box-shadow: inset 0 8px 18px rgba(255,255,255,0.55);
+    }
+
+    .score-ring span{
+      font-size:1.15rem;
+      font-weight:800;
+      color:var(--accent);
+    }
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:.8rem;
+      margin-top:.8rem;
+    }
+
+    .summary-stat{
+      padding:.9rem;
+      border-radius:18px;
+      background:rgba(255,255,255,0.55);
+      border:1px solid var(--border);
+    }
+
+    .summary-stat small{
+      display:block;
+      color:var(--muted);
+      margin-bottom:.25rem;
+    }
+
+    .summary-stat strong{
+      font-size:1.25rem;
+      color:var(--ink);
+    }
+
+    .footer-note{
+      margin-top:1.4rem;
+      color:var(--muted);
+      font-size:.9rem;
+      line-height:1.7;
+      text-align:center;
+    }
+
+    .reveal-on-scroll{
+      opacity:0;
+      transform:translateY(24px);
+      transition:opacity .6s ease, transform .6s ease;
+    }
+
+    .reveal-on-scroll.is-visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    @keyframes rise{
+      from{ opacity:0; transform:translateY(26px); }
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes reveal{
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes fadePop{
+      from{ opacity:0; transform:translateY(8px) scale(.99); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    @keyframes floaty{
+      0%, 100%{ transform:translateY(0px); }
+      50%{ transform:translateY(-8px); }
+    }
+
+    @media (max-width: 920px){
+      .hero,
+      .quiz-shell{
+        grid-template-columns:1fr;
+      }
+
+      .hero-panel{
+        min-height:260px;
+        order:-1;
+      }
+
+      .side-note{
+        position:relative;
+        top:auto;
+      }
+    }
+
+    @media (max-width: 640px){
+      .page{ width:min(100% - 1rem, 1120px); }
+      .hero{ gap:1.25rem; padding-top:1rem; }
+      .quiz-stage, .side-note, .summary-panel{ padding:.9rem; }
+      .question{ padding:1rem; }
+      .question-head{ gap:.75rem; }
+      .q-number{ min-width:46px; height:46px; border-radius:14px; }
+      .summary-grid{ grid-template-columns:1fr; }
+      .controls{ flex-direction:column; }
+      .btn{ width:100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior:auto; }
+      *, *::before, *::after{
+        animation:none !important;
+        transition:none !important;
+      }
+      .reveal-on-scroll,
+      .question{
+        opacity:1;
+        transform:none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow">Earth History Practice</div>
+        <h1 id="page-title">Fossils Quiz Practice</h1>
+        <p>
+          Explore paleontology fundamentals with twenty interactive questions covering fossil types, preservation,
+          rock layers, relative dating, extinction, and geologic interpretation.
+        </p>
+      </div>
+
+      <div class="hero-panel" aria-hidden="true">
+        <div class="fossil-art">
+          <div class="fossil">
+            <svg viewBox="0 0 200 200" role="presentation" focusable="false">
+              <path d="M102 28c-22 2-40 14-51 33-12 20-13 43-3 64 11 22 31 37 56 40 15 2 28-1 38-7"/>
+              <path d="M103 48c-15 1-28 10-35 23-8 14-8 31-1 46 8 15 21 24 38 27"/>
+              <path d="M102 67c-9 1-17 6-21 14-5 8-5 18-.1 27 5 9 13 15 24 17"/>
+              <path d="M77 66l-16-10M68 83l-22-2M68 101l-20 8M74 118l-14 17M89 131l-7 20"/>
+              <path d="M114 134l10 16M126 123l18 11M134 108l21 3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz-shell">
+      <aside class="side-note reveal-on-scroll" aria-label="Quiz progress and instructions">
+        <h2>Field Notes</h2>
+        <p>
+          Select the best answer for each question. After each choice, you'll get instant feedback and the correct answer will be revealed.
+        </p>
+
+        <div class="meta">
+          <div class="meta-item"><span>Questions</span><strong id="totalQuestions">20</strong></div>
+          <div class="meta-item"><span>Answered</span><strong id="answeredCount">0</strong></div>
+          <div class="meta-item"><span>Correct</span><strong id="correctCount">0</strong></div>
+          <div class="meta-item"><span>Progress</span><strong id="progressPercent">0%</strong></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="checkSummaryBtn" type="button">View Summary</button>
+          <button class="btn btn-secondary" id="resetBtn" type="button">Reset Quiz</button>
+        </div>
+      </aside>
+
+      <section class="quiz-stage reveal-on-scroll" aria-label="Interactive quiz">
+        <form id="quizForm" novalidate>
+
+          <article class="question" data-correct="B" style="animation-delay:.08s">
+            <div class="question-head"><div class="q-number">01</div><h3>What is a fossil?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Any rock found underground.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>The preserved remains, imprint, or trace of a once-living organism.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Only dinosaur bones.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Any object over one million years old.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="C" style="animation-delay:.12s">
+            <div class="question-head"><div class="q-number">02</div><h3>Which fossil records the activity of an organism rather than its body?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A shell pressed into rock.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>A leaf carbon film.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A footprint or burrow.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A petrified bone.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="A" style="animation-delay:.16s">
+            <div class="question-head"><div class="q-number">03</div><h3>Why are sedimentary rocks the most common place to find fossils?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>They form from layers of sediment that can bury and preserve remains gently.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>They are always hotter than igneous rocks.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>They only form near volcanoes.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>They never change over time.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="D" style="animation-delay:.20s">
+            <div class="question-head"><div class="q-number">04</div><h3>If one rock layer lies above another in an undisturbed sequence, what does that usually mean?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>The lower layer contains no fossils.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>The upper layer is always harder.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Both layers formed at the same time.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>The upper layer is younger than the lower layer.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="B" style="animation-delay:.24s">
+            <div class="question-head"><div class="q-number">05</div><h3>What is an index fossil most useful for?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Measuring the exact temperature of rock formation.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Matching the relative ages of rock layers in different places.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Turning sediment into metamorphic rock.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Identifying only modern marine organisms.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="C" style="animation-delay:.28s">
+            <div class="question-head"><div class="q-number">06</div><h3>Which condition most improves the chances that an organism will become fossilized?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Exposure to sun and wind.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Being eaten quickly by scavengers.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Rapid burial by sediment soon after death.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Melting under high heat.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="A" style="animation-delay:.32s">
+            <div class="question-head"><div class="q-number">07</div><h3>Which process happens when minerals replace the original material of an organism?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Petrification or replacement.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Evaporation.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Weathering.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Compaction only.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="D" style="animation-delay:.36s">
+            <div class="question-head"><div class="q-number">08</div><h3>Which of the following is a body fossil?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A trail left by a worm.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>A dinosaur footprint.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A burrow in mudstone.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A preserved tooth.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="B" style="animation-delay:.40s">
+            <div class="question-head"><div class="q-number">09</div><h3>What does the law of superposition help scientists determine?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>The exact date in years of a fossil.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>The relative ages of layered rocks.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>The temperature of magma.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>The mass of a fossil.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="C" style="animation-delay:.44s">
+            <div class="question-head"><div class="q-number">10</div><h3>Why are hard parts like shells and bones more commonly fossilized than soft tissues?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>They can float longer in water.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>They are younger than soft tissues.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>They resist decay and destruction better.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>They only form in deserts.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="A" style="animation-delay:.48s">
+            <div class="question-head"><div class="q-number">11</div><h3>What is a mold fossil?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A hollow impression left when the original organism dissolves away.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>A fossil made entirely from amber.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A fossil melted by heat.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A live organism trapped in mud.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="D" style="animation-delay:.52s">
+            <div class="question-head"><div class="q-number">12</div><h3>If sediment fills in a mold and hardens, what forms?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A trace fossil.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>An unconformity.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A carbon film.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A cast fossil.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="B" style="animation-delay:.56s">
+            <div class="question-head"><div class="q-number">13</div><h3>What can fossils reveal about ancient environments?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Nothing about climate or habitat.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Whether an area was once underwater, swampy, forested, or desert-like.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Only the exact day a rock formed.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Only the color of the original organism.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="C" style="animation-delay:.60s">
+            <div class="question-head"><div class="q-number">14</div><h3>Which fossil would be most useful as an index fossil?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A species that lived for hundreds of millions of years.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>A species found in only one tiny valley.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A widespread species that existed for a relatively short geologic time.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A living species still common today.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="A" style="animation-delay:.64s">
+            <div class="question-head"><div class="q-number">15</div><h3>Which event would most likely destroy fossils already in rock?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Extreme heat and pressure during metamorphism.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Gentle burial in sediment.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Calm deposition in shallow water.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Mineral replacement.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="D" style="animation-delay:.68s">
+            <div class="question-head"><div class="q-number">16</div><h3>What is the main difference between relative dating and absolute dating?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Relative dating uses fossils; absolute dating never does.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Relative dating is only for volcanic rocks.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Absolute dating only compares which layer is older.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Relative dating places events in order, while absolute dating gives a numerical age.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="B" style="animation-delay:.72s">
+            <div class="question-head"><div class="q-number">17</div><h3>Amber fossils are especially valuable because they can preserve:</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Only large dinosaur skeletons.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Delicate organisms such as insects with fine details.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Only marine shells.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Only footprints.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="C" style="animation-delay:.76s">
+            <div class="question-head"><div class="q-number">18</div><h3>If the same index fossil is found in two distant rock layers, what is the best conclusion?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>The rocks are made of identical minerals.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>The rocks formed in exactly the same environment.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>The layers are likely about the same relative age.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>The fossils must have moved there recently.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="A" style="animation-delay:.80s">
+            <div class="question-head"><div class="q-number">19</div><h3>What is a carbon film fossil?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>A thin residue of carbon outlining an organism, often preserving fine detail.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>A fossil melted into igneous rock.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>A footprint made in lava.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>A fossil created only from bone minerals.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+          <article class="question" data-correct="D" style="animation-delay:.84s">
+            <div class="question-head"><div class="q-number">20</div><h3>Why do gaps in the fossil record occur?</h3></div>
+            <div class="choices">
+              <button class="choice" type="button" data-choice="A"><span class="choice-letter">A</span><span>Every organism becomes fossilized, so there are no gaps.</span></button>
+              <button class="choice" type="button" data-choice="B"><span class="choice-letter">B</span><span>Scientists ignore many fossils on purpose.</span></button>
+              <button class="choice" type="button" data-choice="C"><span class="choice-letter">C</span><span>Only marine animals existed in the past.</span></button>
+              <button class="choice" type="button" data-choice="D"><span class="choice-letter">D</span><span>Fossilization is rare, and many remains are destroyed or never preserved.</span></button>
+            </div>
+            <div class="result" aria-live="polite"></div>
+          </article>
+
+        </form>
+
+        <section class="summary-panel" id="summaryPanel" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">Quiz Summary</h2>
+          <p id="summaryText">Finish the quiz to see your results.</p>
+          <div class="score-ring" id="scoreRing" style="--score: 0;">
+            <span id="scorePercent">0%</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <small>Answered</small>
+              <strong id="summaryAnswered">0 / 20</strong>
+            </div>
+            <div class="summary-stat">
+              <small>Correct</small>
+              <strong id="summaryCorrect">0</strong>
+            </div>
+            <div class="summary-stat">
+              <small>Incorrect</small>
+              <strong id="summaryWrong">0</strong>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-primary" id="retryBtn" type="button">Try Again</button>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <p class="footer-note reveal-on-scroll">
+      Save this as <strong>index.html</strong> and open it in any modern browser to use it locally or upload it to GitHub Pages, Netlify, or Vercel.
+    </p>
+  </main>
+
+  <script>
+    const explanations = [
+      {
+        correct: "Correct. Fossils are preserved remains, impressions, or traces of ancient life.",
+        wrong: "Not quite. A fossil is evidence of past life, including remains, imprints, or traces."
+      },
+      {
+        correct: "Correct. Footprints, trails, nests, and burrows are trace fossils because they record behavior.",
+        wrong: "Not quite. Trace fossils show what an organism did, such as walking, feeding, or burrowing."
+      },
+      {
+        correct: "Correct. Sediment can bury remains gently, helping preserve them before decay or scavenging destroys them.",
+        wrong: "Not quite. Fossils are most often preserved in sedimentary rocks because burial in sediment protects remains."
+      },
+      {
+        correct: "Correct. In undisturbed layers, the upper layer is usually younger than the lower layer.",
+        wrong: "Not quite. The law of superposition says younger layers are deposited on top of older ones."
+      },
+      {
+        correct: "Correct. Index fossils help geologists correlate rock layers across different locations.",
+        wrong: "Not quite. Index fossils are useful for matching layers of similar relative age in different places."
+      },
+      {
+        correct: "Correct. Rapid burial protects remains from scavengers, weathering, and decay.",
+        wrong: "Not quite. Fossilization is more likely when remains are buried quickly after death."
+      },
+      {
+        correct: "Correct. Petrification happens when minerals replace or fill the original tissues.",
+        wrong: "Not quite. Mineral replacement, often called petrification, preserves the structure of the organism."
+      },
+      {
+        correct: "Correct. A tooth is part of the organism itself, so it is a body fossil.",
+        wrong: "Not quite. Body fossils are actual preserved parts of the organism, such as teeth, bones, or shells."
+      },
+      {
+        correct: "Correct. The law of superposition helps determine the relative age order of rock layers.",
+        wrong: "Not quite. Superposition tells which layered rocks are older or younger relative to one another."
+      },
+      {
+        correct: "Correct. Hard parts are more durable and less likely to decay than soft tissues.",
+        wrong: "Not quite. Shells, bones, and teeth fossilize more often because they resist destruction better."
+      },
+      {
+        correct: "Correct. A mold is the empty impression left behind when the original material dissolves.",
+        wrong: "Not quite. A mold fossil is the hollow imprint left after the original organism disappears."
+      },
+      {
+        correct: "Correct. When minerals or sediment fill a mold and harden, a cast fossil forms.",
+        wrong: "Not quite. A cast forms when a mold gets filled in and hardens into a copy of the original shape."
+      },
+      {
+        correct: "Correct. Fossils can show whether a place was once marine, swampy, forested, or otherwise different from today.",
+        wrong: "Not quite. Fossils provide clues about past environments, habitats, and climate conditions."
+      },
+      {
+        correct: "Correct. Good index fossils are widespread but existed for a relatively short time.",
+        wrong: "Not quite. An ideal index fossil is easy to recognize, widespread, and limited to a short geologic interval."
+      },
+      {
+        correct: "Correct. Metamorphism can distort or destroy fossils through heat and pressure.",
+        wrong: "Not quite. Strong heat and pressure during metamorphism can erase fossil evidence."
+      },
+      {
+        correct: "Correct. Relative dating orders events, while absolute dating estimates a numerical age.",
+        wrong: "Not quite. Relative dating compares older and younger relationships; absolute dating gives an age in years."
+      },
+      {
+        correct: "Correct. Amber can preserve tiny organisms with exceptional detail, including delicate structures.",
+        wrong: "Not quite. Amber is especially known for preserving small organisms like insects in remarkable detail."
+      },
+      {
+        correct: "Correct. Matching index fossils usually means the layers are about the same relative age.",
+        wrong: "Not quite. The presence of the same index fossil often indicates layers formed during a similar time interval."
+      },
+      {
+        correct: "Correct. Carbon films are thin carbon residues that preserve outlines and fine features.",
+        wrong: "Not quite. A carbon film fossil is a thin carbon trace left behind as other materials decay away."
+      },
+      {
+        correct: "Correct. Fossilization is uncommon, and many organisms decay, are scavenged, or are destroyed before preservation.",
+        wrong: "Not quite. The fossil record is incomplete because preservation is rare and many remains never fossilize."
+      }
+    ];
+
+    const questions = [...document.querySelectorAll('.question')];
+    const totalQuestions = questions.length;
+
+    const answeredCountEl = document.getElementById('answeredCount');
+    const correctCountEl = document.getElementById('correctCount');
+    const progressPercentEl = document.getElementById('progressPercent');
+    const totalQuestionsEl = document.getElementById('totalQuestions');
+
+    const summaryPanel = document.getElementById('summaryPanel');
+    const summaryText = document.getElementById('summaryText');
+    const summaryAnswered = document.getElementById('summaryAnswered');
+    const summaryCorrect = document.getElementById('summaryCorrect');
+    const summaryWrong = document.getElementById('summaryWrong');
+    const scoreRing = document.getElementById('scoreRing');
+    const scorePercent = document.getElementById('scorePercent');
+
+    const checkSummaryBtn = document.getElementById('checkSummaryBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const retryBtn = document.getElementById('retryBtn');
+
+    totalQuestionsEl.textContent = totalQuestions;
+
+    function getState() {
+      let answered = 0;
+      let correct = 0;
+
+      questions.forEach((question) => {
+        const selected = question.dataset.selected;
+        if (selected) {
+          answered++;
+          if (selected === question.dataset.correct) correct++;
+        }
+      });
+
+      return {
+        answered,
+        correct,
+        wrong: answered - correct,
+        percent: Math.round((answered / totalQuestions) * 100),
+        scorePercent: Math.round((correct / totalQuestions) * 100)
+      };
+    }
+
+    function updateMeta() {
+      const state = getState();
+      answeredCountEl.textContent = state.answered;
+      correctCountEl.textContent = state.correct;
+      progressPercentEl.textContent = state.percent + '%';
+
+      summaryAnswered.textContent = `${state.answered} / ${totalQuestions}`;
+      summaryCorrect.textContent = state.correct;
+      summaryWrong.textContent = state.wrong;
+      scoreRing.style.setProperty('--score', state.scorePercent);
+      scorePercent.textContent = state.scorePercent + '%';
+
+      if (state.answered === totalQuestions) {
+        let message = 'Excellent work.';
+        if (state.scorePercent < 50) message = 'Good start—review the feedback and try again.';
+        else if (state.scorePercent < 80) message = 'Nice work—you have a solid understanding of fossil concepts.';
+        summaryText.textContent = `You answered ${state.correct} out of ${totalQuestions} correctly. ${message}`;
+      } else {
+        summaryText.textContent = `You have completed ${state.answered} of ${totalQuestions} questions so far.`;
+      }
+    }
+
+    function revealSummary() {
+      updateMeta();
+      summaryPanel.classList.add('show');
+      summaryPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleChoice(choiceBtn) {
+      const question = choiceBtn.closest('.question');
+      if (!question || question.dataset.selected) return;
+
+      const selected = choiceBtn.dataset.choice;
+      const correct = question.dataset.correct;
+      const isCorrect = selected === correct;
+      const questionIndex = questions.indexOf(question);
+      const result = question.querySelector('.result');
+      const allChoices = [...question.querySelectorAll('.choice')];
+
+      question.dataset.selected = selected;
+      question.classList.add('is-complete');
+
+      allChoices.forEach((btn) => {
+        btn.disabled = true;
+        const btnChoice = btn.dataset.choice;
+
+        if (btnChoice === selected && isCorrect) btn.classList.add('correct-selected');
+        if (btnChoice === selected && !isCorrect) btn.classList.add('wrong-selected');
+        if (btnChoice === correct) btn.classList.add('correct-reveal');
+      });
+
+      result.className = 'result show ' + (isCorrect ? 'correct' : 'wrong');
+      result.textContent = isCorrect ? explanations[questionIndex].correct : explanations[questionIndex].wrong;
+
+      updateMeta();
+
+      const state = getState();
+      if (state.answered === totalQuestions) {
+        setTimeout(() => summaryPanel.classList.add('show'), 150);
+      }
+    }
+
+    function resetQuiz() {
+      questions.forEach((question) => {
+        delete question.dataset.selected;
+        question.classList.remove('is-complete');
+
+        const result = question.querySelector('.result');
+        result.className = 'result';
+        result.textContent = '';
+
+        question.querySelectorAll('.choice').forEach((btn) => {
+          btn.disabled = false;
+          btn.classList.remove('correct-selected', 'correct-reveal', 'wrong-selected');
+        });
+      });
+
+      summaryPanel.classList.remove('show');
+      updateMeta();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('click', (event) => {
+      const choice = event.target.closest('.choice');
+      if (choice) handleChoice(choice);
+    });
+
+    checkSummaryBtn.addEventListener('click', revealSummary);
+    resetBtn.addEventListener('click', resetQuiz);
+    retryBtn.addEventListener('click', resetQuiz);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
+
+    updateMeta();
+  </script>
+</body>
+</html>
